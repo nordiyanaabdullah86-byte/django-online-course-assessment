@@ -1,7 +1,33 @@
-<!--
-  course_details_bootstrap.html — Course Detail & Lessons Template (Bootstrap + Django Templates).
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ course.name }}</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+        <a class="navbar-brand" href="#">Online Course</a>
+    </nav>
 
-  Displays the selected course's name and description along with its related lessons
-  and exam/assessment section using Django template tags ({{ ... }}, {% for ... %})
-  and Bootstrap styling components.
--->
+    <div class="container">
+        <div class="jumbotron py-4">
+            <h1 class="display-5">{{ course.name }}</h1>
+            <p class="lead">{{ course.description }}</p>
+        </div>
+
+        <h2 class="h4 mb-3">Lessons</h2>
+        <div class="list-group mb-4">
+            {% for lesson in course.lesson_set.all %}
+                <div class="list-group-item list-group-item-action">
+                    <h5 class="mb-1">{{ lesson.title }}</h5>
+                    <p class="mb-0 text-muted">{{ lesson.content }}</p>
+                </div>
+            {% empty %}
+                <div class="alert alert-info">No lessons available for this course yet.</div>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>
