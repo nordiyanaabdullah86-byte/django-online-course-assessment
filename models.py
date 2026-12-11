@@ -1,43 +1,43 @@
-"""
-models.py — Assessment Data Models for the Django Online Course Application.
-
-This module defines the core database models for the exam/quiz feature:
-1. Question: Represents an assessment question linked to a Lesson, including
-   question text, point grade, and answer-scoring logic.
-2. Choice: Represents an answer option for a Question and tracks whether the
-   option is a correct answer (is_correct).
-3. Submission: Records a learner's exam attempt by linking an Enrollment to
-   the selected Choice records.
-"""
+from django.db import models
+from django.utils.timezone import now
 
 
 class Question(models.Model):
     """Exam question associated with a Lesson."""
 
-    # ForeignKey to Lesson, question text/content, and point grade
-    # lesson = models.ForeignKey(Lesson, on_delete=models.CASCADE)
-    # question_text = models.CharField(max_length=200)
-    # grade = models.IntegerField(default=50)
+    lesson = models.ForeignKey('Lesson', on_delete=models.CASCADE)
+    question_text = models.CharField(max_length=500)
+    grade = models.IntegerField(default=50)
+
+    def __str__(self):
+        return f"Question: {self.question_text}"
 
     def is_get_score(self, selected_ids):
-        """Return True if the selected choice IDs match all correct choices for this question."""
-        pass
+        """Return True if selected choice IDs match all correct choices for this question."""
+        all_answers = self.choice_set.filter(is_correct=True).count()
+        selected_correct = self.choice_set.filter(is_correct=True, id__in=selected_ids).count()
+        if all_answers == selected_correct and selected_correct == len(selected_ids):
+            return True
+        return False
 
 
 class Choice(models.Model):
-    """Answer choice belonging to a Question, with a flag indicating correctness."""
+    """Answer option for a Question."""
 
-    # ForeignKey to Question, choice text/content, and correctness boolean
-    # question = models.ForeignKey(Question, on_delete=models.CASCADE)
-    # choice_text = models.CharField(max_length=200)
-    # is_correct = models.BooleanField(default=False)
-    pass
+    question = models.ForeignKey(Question, on_delete=models.CASCADE)
+    choice_text = models.CharField(max_length=250)
+    is_correct = models.BooleanField(default=False)
+
+    def __str__(self):
+        return self.choice_text
 
 
 class Submission(models.Model):
-    """Learner exam submission connecting an Enrollment with chosen Choice items."""
+    """Learner submission linking an Enrollment to selected Choice items."""
 
-    # ForeignKey to Enrollment and ManyToManyField to Choice
-    # enrollment = models.ForeignKey(Enrollment, on_delete=models.CASCADE)
-    # choices = models.ManyToManyField(Choice)
-    pass
+    enrollment = models.ForeignKey('Enrollment', on_delete=models.CASCADE)
+    choices = models.ManyToManyField(Choice)
+    submitted_at = models.DateTimeField(default=now)
+
+    def __str__(self):
+        return f"Submission {self.id} - {self.enrollment}"
